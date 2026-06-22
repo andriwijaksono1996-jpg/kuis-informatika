@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kuis Informatika SMP</title>
+
+<style>
+body{
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg,#1e3c72,#2a5298);
+    color:white;
+    margin:0;
+    padding:20px;
+}
+.container{
+    max-width:800px;
+    margin:auto;
+    background:white;
+    color:#333;
+    padding:25px;
+    border-radius:15px;
+    box-shadow:0 10px 30px rgba(0,0,0,.2);
+}
+h1{text-align:center;color:#1e3c72}
+button{
+    background:#1e3c72;
+    color:white;
+    border:none;
+    padding:12px 20px;
+    border-radius:8px;
+    cursor:pointer;
+}
+button:hover{
+    background:#2a5298;
+}
+.question{
+    margin-bottom:20px;
+}
+.option{
+    display:block;
+    margin:8px 0;
+}
+#result{
+    text-align:center;
+    display:none;
+}
+.score{
+    font-size:60px;
+    color:#1e3c72;
+}
+.timer{
+    text-align:right;
+    color:red;
+    font-weight:bold;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<h1>🎮 Kuis Informatika SMP</h1>
+
+<div id="start">
+    <h3>Pilih Kelas</h3>
+    <select id="kelas">
+        <option value="7">Kelas 7</option>
+        <option value="8">Kelas 8</option>
+        <option value="9">Kelas 9</option>
+    </select>
+    <br><br>
+    <button onclick="mulaiKuis()">Mulai Kuis</button>
+</div>
+
+<div id="quiz" style="display:none;">
+    <div class="timer">
+        ⏱ Waktu: <span id="time">60</span> detik
+    </div>
+
+    <form id="quizForm"></form>
+
+    <button onclick="cekJawaban()">Selesai</button>
+</div>
+
+<div id="result">
+    <h2>🏆 Hasil Kuis</h2>
+    <div class="score" id="nilai"></div>
+    <h3 id="predikat"></h3>
+    <button onclick="location.reload()">Main Lagi</button>
+</div>
+
+</div>
+
+<script>
+
+const soal = {
+
+7:[
+{
+q:"Apa kepanjangan CPU?",
+o:["Central Processing Unit","Computer Program Unit","Central Program User","Control Program Unit"],
+a:"Central Processing Unit"
+},
+{
+q:"Perangkat untuk mengetik adalah?",
+o:["Monitor","Mouse","Keyboard","Printer"],
+a:"Keyboard"
+},
+{
+q:"Perangkat output adalah?",
+o:["Keyboard","Scanner","Monitor","Mikrofon"],
+a:"Monitor"
+}
+],
+
+8:[
+{
+q:"Contoh browser internet adalah?",
+o:["Excel","Word","Chrome","Paint"],
+a:"Chrome"
+},
+{
+q:"Fungsi sistem operasi adalah?",
+o:["Mengelola perangkat komputer","Membuat video","Menggambar","Mencetak"],
+a:"Mengelola perangkat komputer"
+},
+{
+q:"Singkatan RAM adalah?",
+o:["Random Access Memory","Read Access Memory","Run Access Memory","Ready Access Memory"],
+a:"Random Access Memory"
+}
+],
+
+9:[
+{
+q:"HTML digunakan untuk?",
+o:["Membuat halaman web","Mengedit foto","Mengolah angka","Membuat musik"],
+a:"Membuat halaman web"
+},
+{
+q:"Tag HTML judul terbesar?",
+o:["h1","h3","title","p"],
+a:"h1"
+},
+{
+q:"CSS digunakan untuk?",
+o:["Desain tampilan web","Database","Audio","Video"],
+a:"Desain tampilan web"
+}
+]
+
+};
+
+let timer;
+let waktu = 60;
+
+function mulaiKuis(){
+
+let kelas = document.getElementById("kelas").value;
+let data = soal[kelas];
+
+document.getElementById("start").style.display="none";
+document.getElementById("quiz").style.display="block";
+
+let form = document.getElementById("quizForm");
+
+data.forEach((s,index)=>{
+
+let html = `
+<div class="question">
+<h3>${index+1}. ${s.q}</h3>
+`;
+
+s.o.forEach(opt=>{
+html += `
+<label class="option">
+<input type="radio" name="q${index}" value="${opt}">
+${opt}
+</label>`;
+});
+
+html += "</div>";
+
+form.innerHTML += html;
+});
+
+timer = setInterval(()=>{
+waktu--;
+document.getElementById("time").innerText = waktu;
+
+if(waktu<=0){
+clearInterval(timer);
+cekJawaban();
+}
+},1000);
+
+}
+
+function cekJawaban(){
+
+clearInterval(timer);
+
+let kelas = document.getElementById("kelas").value;
+let data = soal[kelas];
+
+let benar = 0;
+
+data.forEach((s,index)=>{
+let jawab = document.querySelector(`input[name=q${index}]:checked`);
+
+if(jawab && jawab.value === s.a){
+benar++;
+}
+});
+
+let nilai = Math.round((benar/data.length)*100);
+
+document.getElementById("quiz").style.display="none";
+document.getElementById("result").style.display="block";
+
+document.getElementById("nilai").innerText = nilai;
+
+let predikat="";
+
+if(nilai>=90){
+predikat="🥇 Sangat Baik";
+}else if(nilai>=75){
+predikat="🥈 Baik";
+}else{
+predikat="📚 Perlu Belajar Lagi";
+}
+
+document.getElementById("predikat").innerText = predikat;
+
+}
+
+</script>
+
+</body>
+</html>
